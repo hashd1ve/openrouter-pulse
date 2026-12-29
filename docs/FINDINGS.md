@@ -1,10 +1,10 @@
 # Findings — OpenRouter workload fingerprint
 
-*Generated from snapshot `2026-12-28` by `orpulse report`. Every figure on this
+*Generated from snapshot `2026-12-29` by `orpulse report`. Every figure on this
 page is read from `data/marts/`; nothing is typed by hand.*
 
-**Scope of this capture:** 865 model-variants, 1135.78 T
-tokens and 49.64 B requests over the trailing 30 days.
+**Scope of this capture:** 864 model-variants, 1147.37 T
+tokens and 50.14 B requests over the trailing 30 days.
 
 
 ## 1. The market splits into four workloads, and share of tokens hides it
@@ -21,16 +21,16 @@ with identical token volume can be doing entirely different jobs.
 
 | Archetype | Model-variants | Tokens (30d) | Share | Median P:C | Median tok/req | What it means |
 |---|---|---|---|---|---|---|
-| **agentic** | 119 | 933.53 T | 82.2% | 58.6 | 48,446 | large contexts, terse output, very large interactions |
-| **conversational** | 334 | 167.31 T | 14.7% | 9.7 | 3,916 | moderate context per output token, human-sized interactions |
-| **extractive** | 55 | 27.07 T | 2.4% | 60.7 | 4,304 | context-heavy but small interactions: classification, extraction, routing |
-| **unclassified** | 219 | 7.60 T | 0.7% | — | 27 | insufficient data to classify |
-| **output_heavy** | 138 | 275.59 B | 0.0% | 0.3 | 3,827 | emits one token per two consumed; in practice almost entirely image-output models |
+| **agentic** | 119 | 943.59 T | 82.2% | 59.3 | 48,775 | large contexts, terse output, very large interactions |
+| **conversational** | 337 | 168.03 T | 14.6% | 9.6 | 3,921 | moderate context per output token, human-sized interactions |
+| **extractive** | 54 | 27.91 T | 2.4% | 58.8 | 4,326 | context-heavy but small interactions: classification, extraction, routing |
+| **unclassified** | 219 | 7.56 T | 0.7% | — | 27 | insufficient data to classify |
+| **output_heavy** | 135 | 279.61 B | 0.0% | 0.3 | 3,822 | emits one token per two consumed; in practice almost entirely image-output models |
 
 Models classified as *agentic* account for **82.2% of all tokens**
-while being 119 of 865 model-variants. Conversational
+while being 119 of 864 model-variants. Conversational
 traffic, which is what most people picture when they think "LLM API", is
-14.7%.
+14.6%.
 
 The gap between the count and the share is what the fingerprint is for. Agentic
 workloads are rare per model and enormous per request.
@@ -43,27 +43,27 @@ Ranked by tokens of context consumed per token produced, among models above
 
 | Model | P:C ratio | Tokens/request | Tokens (30d) | Archetype |
 |---|---|---|---|---|
-| `upstage/solar-decide-20260928` | 1,701.5 | 4,095 | 5.36 B | extractive |
-| `nvidia/nemotron-3.5-decision-8b-20261208` | 1,345.5 | 3,813 | 15.14 B | extractive |
-| `baseten/elephant-1-20261021` | 1,305.1 | 2,790 | 38.11 B | extractive |
-| `microsoft/microsoft-decision-1-20261009` | 928.6 | 3,568 | 81.99 B | extractive |
-| `scaledown/toolcall-20261201` | 623.6 | 116,819 | 1.99 T | agentic |
-| `baseten/bison-1-20261120` | 577.5 | 1,381 | 27.07 B | extractive |
-| `baseten/mammoth-1-20261021` | 576.4 | 1,700 | 20.97 B | extractive |
-| `baseten/joey-1-20261029` | 419.6 | 1,203 | 6.99 B | extractive |
-| `microsoft/microsoft-decision-1.1-20261117` | 413.4 | 1,186 | 216.92 B | extractive |
-| `baseten/groundhog-1-20261120` | 353.7 | 1,300 | 8.10 B | extractive |
+| `upstage/solar-decide-20260928` | 1,688.8 | 4,052 | 5.41 B | extractive |
+| `nvidia/nemotron-3.5-decision-8b-20261208` | 1,354.1 | 3,759 | 17.05 B | extractive |
+| `baseten/elephant-1-20261021` | 1,289.3 | 2,791 | 37.37 B | extractive |
+| `microsoft/microsoft-decision-1-20261009` | 878.1 | 3,432 | 75.91 B | extractive |
+| `scaledown/toolcall-20261201` | 620.6 | 116,603 | 2.00 T | agentic |
+| `baseten/bison-1-20261120` | 580.0 | 1,395 | 27.14 B | extractive |
+| `baseten/mammoth-1-20261021` | 553.2 | 1,661 | 20.62 B | extractive |
+| `baseten/joey-1-20261029` | 418.1 | 1,194 | 6.99 B | extractive |
+| `microsoft/microsoft-decision-1.1-20261117` | 411.4 | 1,189 | 221.04 B | extractive |
+| `baseten/groundhog-1-20261120` | 351.4 | 1,326 | 7.97 B | extractive |
 
 **Why both axes.** The top of this ranking is `upstage/solar-decide-20260928` at
-1,701.5 tokens of context per token written, but its interactions
-average only 4,095 tokens. A high P:C ratio alone
+1,688.8 tokens of context per token written, but its interactions
+average only 4,052 tokens. A high P:C ratio alone
 cannot tell a coding agent from a safety classifier; both read far more than they
 write. Reading a lot per call and reading a lot per token produced are different
 properties, and only their conjunction identifies agentic use.
 
 
-Contrast `scaledown/toolcall-20261201`: 623.6 tokens of context per token
-written, in interactions averaging 116,819 tokens, which
+Contrast `scaledown/toolcall-20261201`: 620.6 tokens of context per token
+written, in interactions averaging 116,603 tokens, which
 is 29× larger.
 That shape belongs to a model sitting inside a loop, re-reading a large
 accumulated state every turn, not to a classifier answering a short question.
@@ -84,16 +84,16 @@ Dividing by 30 for a model four days old inflates every recent launch by
 arithmetic alone, and the analysis then "discovers" that new models grow.
 
 
-Across 266 ratable model-variants (at least
+Across 265 ratable model-variants (at least
 7 days old and above
 1,000,000 monthly requests), momentum has a
-median of **0.75** with a p25–p75 range of 0.52–0.97.
+median of **0.80** with a p25–p75 range of 0.57–1.05.
 A median near 1.0 is the expected signature of a market that is neither
 collapsing nor exploding in aggregate.
 
 
 For the 23 model-variants younger than 30 days, the uncorrected
-formula inflates momentum by a median **2.14×**. That is the size of the
+formula inflates momentum by a median **2.00×**. That is the size of the
 artefact the correction removes.
 
 
@@ -101,32 +101,32 @@ artefact the correction removes.
 
 | Model | Momentum | Tokens (30d) | Age (days) | Archetype |
 |---|---|---|---|---|
-| `z-ai/glm-5.3-20260816` | 5.21× | 483.82 B | 132 | agentic |
-| `google/gemma-4-26b-a4b-it-20260403` | 5.09× | 3.39 B | 269 | conversational |
-| `deepseek/deepseek-v4.1-flash-20261214` | 3.79× | 218.52 B | 14 | agentic |
-| `inclusionai/lingsante-3.1-air-vl-20261126` | 3.21× | 9.66 B | 32 | conversational |
-| `qwen/qwen4-35b-a3b-20261203` | 2.78× | 47.39 B | 24 | agentic |
-| `minimax/minimax-m4-20261203` | 2.39× | 4.87 T | 25 | agentic |
-| `particle-ai/particle-1-20261027` | 1.98× | 831.54 B | 61 | agentic |
-| `deepseek/deepseek-v4.1-flash-20261214` | 1.82× | 357.54 B | 14 | conversational |
+| `qwen/qwen4-35b-a3b-20261203` | 12.61× | 63.44 B | 25 | agentic |
+| `google/gemma-4-26b-a4b-it-20260403` | 6.84× | 4.24 B | 270 | conversational |
+| `minimax/minimax-m4-20261203` | 4.66× | 5.49 T | 26 | agentic |
+| `deepseek/deepseek-v4.1-flash-20261214` | 4.47× | 288.45 B | 15 | agentic |
+| `z-ai/glm-5.3-20260816` | 4.23× | 566.18 B | 133 | agentic |
+| `particle-ai/particle-1-20261027` | 3.52× | 779.52 B | 62 | agentic |
+| `inclusionai/lingsante-3.1-air-vl-20261126` | 2.98× | 9.68 B | 33 | conversational |
+| `openai/gpt-5.4-mini-20260317` | 2.82× | 399.17 B | 287 | extractive |
 
 **Fading** — lowest momentum among ratable models:
 
 | Model | Momentum | Tokens (30d) | Age (days) | Archetype |
 |---|---|---|---|---|
-| `nvidia/nemotron-3-ultra-550b-a55b-20260604` | 0.00× | 13.21 T | 207 | agentic |
-| `openai/gpt-4o-mini` | 0.00× | 4.44 B | 893 | extractive |
-| `scaledown/summarize-20260928` | 0.03× | 53.38 B | 76 | extractive |
-| `scaledown/toolcall-20261201` | 0.03× | 1.99 T | 27 | agentic |
-| `tencent/hy4-flash-20261116` | 0.07× | 32.50 T | 42 | agentic |
-| `google/gemini-3.6-flash-20260721` | 0.08× | 1.62 B | 160 | conversational |
-| `rekaai/reka-edge-2603` | 0.14× | 389.72 M | 283 | conversational |
-| `z-ai/glm-5.3-prime-20260921` | 0.17× | 110.34 B | 96 | agentic |
+| `nvidia/nemotron-3-ultra-550b-a55b-20260604` | 0.00× | 12.57 T | 208 | agentic |
+| `google/gemini-3.1-flash-lite-preview-20260303` | 0.00× | 330.92 B | 301 | conversational |
+| `deepseek/deepseek-v4-flash-20260731` | 0.00× | 100.08 B | 151 | agentic |
+| `openai/gpt-oss-120b` | 0.01× | 5.68 B | 511 | conversational |
+| `openai/gpt-oss-20b` | 0.03× | 4.18 B | 511 | conversational |
+| `google/gemini-3-flash-preview-20251217` | 0.04× | 1.41 B | 377 | conversational |
+| `tencent/hy4-flash-20261116` | 0.05× | 30.15 T | 43 | agentic |
+| `google/gemini-3.1-flash-lite-20260507` | 0.08× | 24.29 B | 236 | conversational |
 
 ## 4. Attention and money are different markets
 
 Multiplying each model's tokens by its list price gives the gross value its
-traffic represents: **$544.5 M per month** across
+traffic represents: **$544.7 M per month** across
 509 priced model-variants.
 
 This is an upper bound, not revenue: it ignores prompt-cache discounts, batch
@@ -135,14 +135,14 @@ is called `implied_gross_value` and never `revenue` for that reason.
 
 | Lab | Share of tokens | Share of implied value | Value per token of attention |
 |---|---|---|---|
-| `anthropic` | 6.8% | 45.9% | 6.70x |
-| `openai` | 6.9% | 18.9% | 2.73x |
-| `google` | 4.0% | 15.5% | 3.83x |
-| `deepseek` | 53.8% | 5.1% | 0.09x |
-| `z-ai` | 6.4% | 4.4% | 0.69x |
-| `moonshotai` | 2.6% | 2.2% | 0.84x |
-| `amazon` | 0.7% | 1.4% | 2.03x |
-| `nvidia` | 2.8% | 1.2% | 0.43x |
+| `anthropic` | 6.8% | 46.0% | 6.76x |
+| `openai` | 6.9% | 19.0% | 2.75x |
+| `google` | 4.0% | 15.2% | 3.82x |
+| `deepseek` | 53.8% | 4.8% | 0.09x |
+| `z-ai` | 6.3% | 4.4% | 0.70x |
+| `moonshotai` | 2.7% | 2.3% | 0.85x |
+| `minimax` | 2.1% | 1.4% | 0.67x |
+| `amazon` | 0.7% | 1.4% | 2.05x |
 
 Concentration makes the same point without naming a winner. Measured by tokens,
 the labs sit at an HHI of **1,061**. Measured by money they sit at
@@ -169,14 +169,14 @@ Anyone comparing models on `$/M output` is getting this wrong.
 
 Dividing mean tokens per request by the advertised context length asks how much
 of the window the traffic actually touches. Token-weighted across the market:
-**6.29%**.
+**6.25%**.
 
 | Archetype | Median share of the advertised window used |
 |---|---|
-| **agentic** | 6.03% |
-| **extractive** | 1.69% |
-| **conversational** | 1.34% |
-| **output_heavy** | 1.28% |
+| **agentic** | 5.75% |
+| **extractive** | 1.71% |
+| **conversational** | 1.36% |
+| **output_heavy** | 1.29% |
 
 The pattern holds even where it should not: models bought for their long context
 still leave nine tenths of it idle.
@@ -192,19 +192,19 @@ For models served by more than one provider, an endpoint is *dominated* when
 another endpoint for the same model is both cheaper per completion token and
 faster at the median. There is no rational reason to route traffic to it.
 
-Of 1,370 endpoints serving multi-provider models,
-**970 are dominated** (70.8%).
+Of 1,388 endpoints serving multi-provider models,
+**977 are dominated** (70.4%).
 
 | Model | Dominated endpoint | $/M out | p50 throughput | Beaten by | # better |
 |---|---|---|---|---|---|
-| `deepseek/deepseek-v4.1-flash-20261214` | Confidential AI | $1.10 | 48 tok/s | PrimaLabs | 56 |
-| `~deepseek/deepseek-flash-latest` | Confidential AI | $1.10 | 48 tok/s | PrimaLabs | 56 |
-| `deepseek/deepseek-v4.1-flash-20261214` | Featherless | $0.60 | 84 tok/s | Ionstream | 46 |
-| `~deepseek/deepseek-flash-latest` | Featherless | $0.60 | 84 tok/s | Ionstream | 46 |
-| `deepseek/deepseek-v4.1-flash-20261214` | Fireworks | $0.60 | 87 tok/s | Ionstream | 45 |
-| `~deepseek/deepseek-flash-latest` | Fireworks | $0.60 | 87 tok/s | Ionstream | 45 |
-| `deepseek/deepseek-v4.1-flash-20261017` | Near AI | $1.20 | 52 tok/s | Relace | 44 |
-| `deepseek/deepseek-v4.1-flash-20261017` | Google | $1.20 | 63 tok/s | Relace | 42 |
+| `deepseek/deepseek-v4.1-flash-20261214` | Chutes | $3.35 | 91 tok/s | Baidu | 65 |
+| `~deepseek/deepseek-flash-latest` | Chutes | $3.35 | 93 tok/s | Baidu | 65 |
+| `deepseek/deepseek-v4.1-flash-20261214` | Confidential AI | $1.10 | 34 tok/s | Baidu | 59 |
+| `~deepseek/deepseek-flash-latest` | Confidential AI | $1.10 | 36 tok/s | Baidu | 59 |
+| `deepseek/deepseek-v4.1-flash-20261017` | Near AI | $1.20 | 48 tok/s | Relace | 45 |
+| `deepseek/deepseek-v4.1-flash-20261214` | Featherless | $0.60 | 101 tok/s | Baidu | 43 |
+| `deepseek/deepseek-v4.1-flash-20261214` | Doubleword | $0.72 | 112 tok/s | Baidu | 41 |
+| `z-ai/glm-5.3-flash-20260826` | Sail Research | $0.62 | 32 tok/s | Fireworks | 40 |
 
 *Caveat that matters:* these percentiles come from a 30-minute rolling window,
 so one capture samples half an hour. A single snapshot suggests where to look;
@@ -219,8 +219,8 @@ measurable, so it is measured: the share of models changing archetype between
 consecutive captures.
 
 
-Between `2026-12-27` and `2026-12-28`,
-**2.02%** of 644 compared
+Between `2026-12-28` and `2026-12-29`,
+**1.24%** of 645 compared
 models changed archetype (target: under 5%).
 
 
@@ -235,21 +235,21 @@ or one request, one vote.
 
 | Segment | Weighting | Elasticity | 95% CI | R² | n | Clears zero |
 |---|---|---|---|---|---|---|
-| **agentic** | request weighted | -0.68 | -0.91 to -0.45 | 0.368 | 111 | yes |
-| **all** | request weighted | -0.46 | -0.90 to -0.03 | 0.066 | 493 | yes |
-| **conversational** | request weighted | -0.16 | -0.45 to +0.14 | 0.009 | 307 | no |
-| **extractive** | request weighted | -0.40 | -0.73 to -0.07 | 0.189 | 25 | yes |
-| **output_heavy** | request weighted | -0.10 | -0.43 to +0.23 | 0.008 | 50 | no |
-| **agentic** | unweighted | -0.30 | -0.62 to +0.02 | 0.033 | 111 | no |
-| **all** | unweighted | -0.50 | -0.71 to -0.28 | 0.042 | 493 | yes |
-| **conversational** | unweighted | -0.58 | -0.80 to -0.36 | 0.080 | 307 | yes |
-| **extractive** | unweighted | -0.53 | -1.45 to +0.39 | 0.042 | 25 | no |
-| **output_heavy** | unweighted | +0.05 | -0.86 to +0.95 | 0.000 | 50 | no |
+| **agentic** | request weighted | -0.66 | -0.84 to -0.48 | 0.403 | 111 | yes |
+| **all** | request weighted | -0.50 | -0.95 to -0.06 | 0.084 | 493 | yes |
+| **conversational** | request weighted | -0.14 | -0.43 to +0.15 | 0.007 | 309 | no |
+| **extractive** | request weighted | -0.40 | -0.73 to -0.07 | 0.204 | 24 | yes |
+| **output_heavy** | request weighted | -0.16 | -0.51 to +0.20 | 0.021 | 49 | no |
+| **agentic** | unweighted | -0.27 | -0.59 to +0.05 | 0.026 | 111 | no |
+| **all** | unweighted | -0.50 | -0.71 to -0.29 | 0.043 | 493 | yes |
+| **conversational** | unweighted | -0.58 | -0.79 to -0.36 | 0.081 | 309 | yes |
+| **extractive** | unweighted | -0.63 | -1.54 to +0.29 | 0.055 | 24 | no |
+| **output_heavy** | unweighted | +0.22 | -0.80 to +1.23 | 0.006 | 49 | no |
 
 **The reversal in agentic traffic is the result worth the space.** Counting
-models equally, price explains nothing (-0.30, interval
--0.62 to +0.02, straddling zero). Weighting by requests, the
-elasticity is **-0.68** (-0.91 to -0.45) and
+models equally, price explains nothing (-0.27, interval
+-0.59 to +0.05, straddling zero). Weighting by requests, the
+elasticity is **-0.66** (-0.84 to -0.48) and
 clears zero comfortably.
 
 Agentic *models* are not price-sensitive. Agentic *volume* is. That is what a
@@ -275,10 +275,10 @@ leukemia trial, which is what `tests/test_analytics.py` asserts.
 
 | Death defined as | Events | Censored | Alive at 180d | Alive at 365d |
 |---|---|---|---|---|
-| ≥2 days silent | 79 | 430 | 91.4% | 88.1% |
-| ≥3 days silent | 74 | 435 | 92.1% | 88.8% |
-| ≥7 days silent | 58 | 451 | 94.7% | 92.6% |
-| ≥14 days silent | 45 | 464 | 95.3% | 94.1% |
+| ≥2 days silent | 68 | 441 | 93.0% | 90.1% |
+| ≥3 days silent | 68 | 441 | 93.0% | 90.1% |
+| ≥7 days silent | 61 | 448 | 94.2% | 92.1% |
+| ≥14 days silent | 46 | 463 | 95.1% | 93.9% |
 
 **Why this is preliminary.** Death is inferred from the last day with traffic,
 and two biases pull against each other. A model silent for more than about 30
