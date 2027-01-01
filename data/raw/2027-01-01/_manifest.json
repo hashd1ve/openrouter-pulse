@@ -1,0 +1,23 @@
+{
+  "snapshot_date": "2027-01-01",
+  "snapshot_ts": "2027-01-01T14:56:03.278679+00:00",
+  "started_ts": "2027-01-01T14:56:03.278679+00:00",
+  "finished_ts": "2027-01-01T14:58:09.842383+00:00",
+  "duration_seconds": 126.56,
+  "user_agent": "orpulse/0.1 (+https://github.com/hashd1ve/openrouter-pulse; public-data research; daily single capture)",
+  "files": {
+    "models": 86701,
+    "rankings_models_day": 44705,
+    "rankings_models_week": 48324,
+    "rankings_models_month": 52910,
+    "rankings_apps": 3796,
+    "providers": 4733,
+    "hf_trending": 7821,
+    "endpoint_stats": 750452
+  },
+  "requests_ok": 496,
+  "requests_failed": 0,
+  "bytes_received": 28334218,
+  "failures": [],
+  "complete": true
+}
